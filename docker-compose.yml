@@ -1,0 +1,327 @@
+version: '3.9'
+services:
+  mysql:
+    image: mysql:8.1
+    container_name: ecomm-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ecomm
+    ports:
+      - 3306:3306
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - ecomm-net
+
+  redis:
+    image: redis:7.2
+    container_name: ecomm-redis
+    ports:
+      - 6379:6379
+    networks:
+      - ecomm-net
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:8.3.2
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - 2181:2181
+    networks:
+      - ecomm-net
+
+  kafka:
+    image: confluentinc/cp-kafka:8.3.2
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    ports:
+      - 9092:9092
+    networks:
+      - ecomm-net
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - xpack.monitoring.collection.enabled=true
+      - bootstrap.memory_lock=true
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ports:
+      - 9200:9200
+    networks:
+      - ecomm-net
+
+  zipkin:
+    image: openzipkin/zipkin:2.27.0
+    ports:
+      - 9411:9411
+    networks:
+      - ecomm-net
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - 9090:9090
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - ecomm-net
+
+  grafana:
+    image: grafana/grafana:10.3.1
+    ports:
+      - 3000:3000
+    networks:
+      - ecomm-net
+
+  config-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: config-server
+    ports:
+      - 8888:8888
+    depends_on:
+      - mysql
+    networks:
+      - ecomm-net
+
+  discovery-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: discovery-service
+    ports:
+      - 8761:8761
+    networks:
+      - ecomm-net
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: api-gateway
+    ports:
+      - 8080:8080
+    depends_on:
+      - discovery-service
+    networks:
+      - ecomm-net
+
+  identity-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: identity-service
+    ports:
+      - 9000:9000
+    depends_on:
+      - mysql
+      - discovery-service
+    networks:
+      - ecomm-net
+
+  user-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: user-service
+    ports:
+      - 9200:9200
+    depends_on:
+      - mysql
+      - discovery-service
+    networks:
+      - ecomm-net
+
+  product-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: product-service
+    ports:
+      - 9100:9100
+    depends_on:
+      - mysql
+      - discovery-service
+    networks:
+      - ecomm-net
+
+  search-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: search-service
+    ports:
+      - 9400:9400
+    depends_on:
+      - elasticsearch
+      - discovery-service
+    networks:
+      - ecomm-net
+
+  cart-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: cart-service
+    ports:
+      - 9500:9500
+    depends_on:
+      - redis
+      - discovery-service
+    networks:
+      - ecomm-net
+
+  wishlist-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: wishlist-service
+    ports:
+      - 9600:9600
+    depends_on:
+      - mysql
+      - discovery-service
+    networks:
+      - ecomm-net
+
+  order-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: order-service
+    ports:
+      - 9300:9300
+    depends_on:
+      - mysql
+      - kafka
+      - discovery-service
+    networks:
+      - ecomm-net
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: payment-service
+    ports:
+      - 9800:9800
+    depends_on:
+      - kafka
+      - discovery-service
+    networks:
+      - ecomm-net
+
+  coupon-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: coupon-service
+    ports:
+      - 9700:9700
+    depends_on:
+      - mysql
+      - discovery-service
+    networks:
+      - ecomm-net
+
+  review-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: review-service
+    ports:
+      - 9900:9900
+    depends_on:
+      - mysql
+      - discovery-service
+    networks:
+      - ecomm-net
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: notification-service
+    ports:
+      - 10000:10000
+    depends_on:
+      - kafka
+      - discovery-service
+    networks:
+      - ecomm-net
+
+  seller-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: seller-service
+    ports:
+      - 10100:10100
+    depends_on:
+      - mysql
+      - discovery-service
+    networks:
+      - ecomm-net
+
+  admin-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: admin-service
+    ports:
+      - 10200:10200
+    depends_on:
+      - mysql
+      - discovery-service
+    networks:
+      - ecomm-net
+
+  analytics-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: analytics-service
+    ports:
+      - 10300:10300
+    depends_on:
+      - discovery-service
+    networks:
+      - ecomm-net
+
+volumes:
+  mysql-data:
+
+networks:
+  ecomm-net:
+    driver: bridge

@@ -1,0 +1,12 @@
+# Maven
+target/
+**/target/
+*.log
+
+# IDE files
+.idea/
+*.iml
+.DS_Store
+
+# generated
+*.class

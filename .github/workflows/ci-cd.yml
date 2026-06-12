@@ -1,0 +1,44 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Cache Maven packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+      - name: Build and test
+        run: mvn -B -DskipTests=false clean verify
+
+  docker-build:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build Docker images
+        run: |
+          docker build --build-arg SERVICE=config-server -t ecomm/config-server:latest .
+          docker build --build-arg SERVICE=discovery-service -t ecomm/discovery-service:latest .
+          docker build --build-arg SERVICE=api-gateway -t ecomm/api-gateway:latest .
+          docker build --build-arg SERVICE=identity-service -t ecomm/identity-service:latest .
+      - name: Push to registry
+        if: github.event_name == 'push'
+        run: echo "Skipping registry push in sample configuration."

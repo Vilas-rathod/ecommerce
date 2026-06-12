@@ -1,0 +1,378 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: search-service
+  namespace: ecomm
+spec:
+  ports:
+    - port: 9400
+  selector:
+    app: search-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: search-service
+  namespace: ecomm
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: search-service
+  template:
+    metadata:
+      labels:
+        app: search-service
+    spec:
+      containers:
+        - name: search-service
+          image: ecomm/search-service:latest
+          ports:
+            - containerPort: 9400
+          env:
+            - name: SPRING_ELASTICSEARCH_HOSTS
+              value: http://elasticsearch.ecomm.svc.cluster.local:9200
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              value: http://discovery-service.ecomm.svc.cluster.local:8761/eureka/
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cart-service
+  namespace: ecomm
+spec:
+  ports:
+    - port: 9500
+  selector:
+    app: cart-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cart-service
+  namespace: ecomm
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cart-service
+  template:
+    metadata:
+      labels:
+        app: cart-service
+    spec:
+      containers:
+        - name: cart-service
+          image: ecomm/cart-service:latest
+          ports:
+            - containerPort: 9500
+          env:
+            - name: SPRING_REDIS_HOST
+              value: redis.ecomm.svc.cluster.local
+            - name: SPRING_REDIS_PORT
+              value: "6379"
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              value: http://discovery-service.ecomm.svc.cluster.local:8761/eureka/
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wishlist-service
+  namespace: ecomm
+spec:
+  ports:
+    - port: 9600
+  selector:
+    app: wishlist-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wishlist-service
+  namespace: ecomm
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: wishlist-service
+  template:
+    metadata:
+      labels:
+        app: wishlist-service
+    spec:
+      containers:
+        - name: wishlist-service
+          image: ecomm/wishlist-service:latest
+          ports:
+            - containerPort: 9600
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:mysql://mysql.ecomm.svc.cluster.local:3306/ecomm_wishlist
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              value: http://discovery-service.ecomm.svc.cluster.local:8761/eureka/
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-service
+  namespace: ecomm
+spec:
+  ports:
+    - port: 9800
+  selector:
+    app: payment-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-service
+  namespace: ecomm
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: payment-service
+  template:
+    metadata:
+      labels:
+        app: payment-service
+    spec:
+      containers:
+        - name: payment-service
+          image: ecomm/payment-service:latest
+          ports:
+            - containerPort: 9800
+          env:
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              value: kafka:9092
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              value: http://discovery-service.ecomm.svc.cluster.local:8761/eureka/
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: coupon-service
+  namespace: ecomm
+spec:
+  ports:
+    - port: 9700
+  selector:
+    app: coupon-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: coupon-service
+  namespace: ecomm
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: coupon-service
+  template:
+    metadata:
+      labels:
+        app: coupon-service
+    spec:
+      containers:
+        - name: coupon-service
+          image: ecomm/coupon-service:latest
+          ports:
+            - containerPort: 9700
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:mysql://mysql.ecomm.svc.cluster.local:3306/ecomm_coupon
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              value: http://discovery-service.ecomm.svc.cluster.local:8761/eureka/
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: review-service
+  namespace: ecomm
+spec:
+  ports:
+    - port: 9900
+  selector:
+    app: review-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: review-service
+  namespace: ecomm
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: review-service
+  template:
+    metadata:
+      labels:
+        app: review-service
+    spec:
+      containers:
+        - name: review-service
+          image: ecomm/review-service:latest
+          ports:
+            - containerPort: 9900
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:mysql://mysql.ecomm.svc.cluster.local:3306/ecomm_review
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              value: http://discovery-service.ecomm.svc.cluster.local:8761/eureka/
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-service
+  namespace: ecomm
+spec:
+  ports:
+    - port: 10000
+  selector:
+    app: notification-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-service
+  namespace: ecomm
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: notification-service
+  template:
+    metadata:
+      labels:
+        app: notification-service
+    spec:
+      containers:
+        - name: notification-service
+          image: ecomm/notification-service:latest
+          ports:
+            - containerPort: 10000
+          env:
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              value: kafka:9092
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              value: http://discovery-service.ecomm.svc.cluster.local:8761/eureka/
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: seller-service
+  namespace: ecomm
+spec:
+  ports:
+    - port: 10100
+  selector:
+    app: seller-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: seller-service
+  namespace: ecomm
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: seller-service
+  template:
+    metadata:
+      labels:
+        app: seller-service
+    spec:
+      containers:
+        - name: seller-service
+          image: ecomm/seller-service:latest
+          ports:
+            - containerPort: 10100
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:mysql://mysql.ecomm.svc.cluster.local:3306/ecomm_seller
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              value: http://discovery-service.ecomm.svc.cluster.local:8761/eureka/
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: admin-service
+  namespace: ecomm
+spec:
+  ports:
+    - port: 10200
+  selector:
+    app: admin-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: admin-service
+  namespace: ecomm
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: admin-service
+  template:
+    metadata:
+      labels:
+        app: admin-service
+    spec:
+      containers:
+        - name: admin-service
+          image: ecomm/admin-service:latest
+          ports:
+            - containerPort: 10200
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:mysql://mysql.ecomm.svc.cluster.local:3306/ecomm_admin
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              value: http://discovery-service.ecomm.svc.cluster.local:8761/eureka/
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: analytics-service
+  namespace: ecomm
+spec:
+  ports:
+    - port: 10300
+  selector:
+    app: analytics-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics-service
+  namespace: ecomm
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: analytics-service
+  template:
+    metadata:
+      labels:
+        app: analytics-service
+    spec:
+      containers:
+        - name: analytics-service
+          image: ecomm/analytics-service:latest
+          ports:
+            - containerPort: 10300
+          env:
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              value: http://discovery-service.ecomm.svc.cluster.local:8761/eureka/
