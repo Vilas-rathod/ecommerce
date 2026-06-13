@@ -6,6 +6,10 @@ spring:
       server:
         native:
           search-locations: classpath:/config, file:./config
+        git:
+          uri: https://github.com/Vilas-rathod/ecommerce.git
+
+
 management:
   endpoints:
     web:

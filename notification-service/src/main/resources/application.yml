@@ -1,13 +1,13 @@
 server:
   port: 10000
+
 spring:
   application:
     name: notification-service
-spring:
+
   kafka:
     bootstrap-servers: localhost:9092
 
-spring:
   mail:
     host: smtp.example.com
     port: 587
@@ -17,7 +17,8 @@ spring:
       mail:
         smtp:
           auth: true
-          starttls.enable: true
+          starttls:
+            enable: true
 
 eureka:
   client:
@@ -30,4 +31,4 @@ management:
   endpoints:
     web:
       exposure:
-        include: health, info, prometheus
+        include: health,info,prometheus
